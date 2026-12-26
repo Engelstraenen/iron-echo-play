@@ -1,5 +1,5 @@
 // IRON ECHO – Offline-Cache. Code (html/js) zuerst aus dem Netz, Bilder/Grafiken zuerst aus dem Cache.
-const C = 'ironecho-v1';
+const C = 'ironecho-202612261920';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest']))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

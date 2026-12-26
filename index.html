@@ -168,7 +168,7 @@ html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Rajdhani
 .achp{height:3px;background:#1a2732;margin:4px 0 1px}.achp u{display:block;height:100%;background:#4ff0ff;text-decoration:none}
 .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px;margin-bottom:10px}
 .stgrid div{display:flex;justify-content:space-between;border-bottom:1px solid #1a2732;padding:4px 0;font-size:13px;color:#9bb}.stgrid b{color:#e8f4ff;font-family:Orbitron;font-size:12px}
-#achPop{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);z-index:90;display:flex;gap:12px;align-items:center;padding:10px 16px;background:rgba(10,16,22,.95);border:1px solid #ffd54a;box-shadow:0 0 24px rgba(255,213,74,.3);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;min-width:260px}
+#achPop{position:fixed;top:14px;left:50%;transform:translate(-50%,calc(-100% - 60px));z-index:90;display:flex;gap:12px;align-items:center;padding:10px 16px;background:rgba(10,16,22,.95);border:1px solid #ffd54a;box-shadow:0 0 24px rgba(255,213,74,.3);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;min-width:260px}
 #achPop.show{transform:translate(-50%,0)}#achPop i{font-style:normal;font-size:26px;color:#ffd54a}#achPop small{display:block;font-family:Orbitron;font-size:9px;letter-spacing:.14em;color:#ffd54a}#achPop b{display:block;font-family:Orbitron;font-size:14px;color:#fff}#achPop span{font-size:12px;color:#9bb}
 .each{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.each span{border:1px solid #ffd54a;color:#ffd54a;padding:3px 8px;font-family:Orbitron;font-size:11px}.each i{font-style:normal}
 .obox{max-width:760px;width:100%;background:rgba(6,12,18,.94);border:1px solid #2a3c4a;border-left:3px solid #4ff0ff;padding:16px 18px;text-align:left}
@@ -237,6 +237,8 @@ kbd{font-family:Orbitron;font-size:10px;padding:2px 6px;border:1px solid #3d6178
 /* ===== BEDIENLEISTE ===== */
 #main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 #main #cv{flex:1;min-height:0}
+#cv.ueber3d{background:transparent;position:relative;z-index:1}#cv3{position:absolute;display:block;pointer-events:none}
+#lade3{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0f13;color:#d8e4ec;font-family:Orbitron,sans-serif;letter-spacing:.14em}#lade3.hidden{display:none}#lade3 b{font-size:clamp(18px,3vw,30px)}#lade3 span{font:600 15px Rajdhani,sans-serif;letter-spacing:.06em;color:#8ea2b0}#lade3 div{width:min(420px,70vw);height:3px;background:#1d2932}#lade3 i{display:block;height:100%;width:0;background:#4ff0ff;transition:width .2s}
 #hud{height:118px;flex:0 0 118px;display:grid;grid-template-columns:minmax(230px,300px) 1fr auto;gap:10px;padding:8px 10px;background:linear-gradient(180deg,#141d26,#0a0f14);border-top:2px solid #2a3c4a;box-shadow:0 -6px 20px rgba(0,0,0,.6);position:relative}
 #hud:before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:linear-gradient(90deg,transparent,#36b6ff 20%,#4ff0ff 50%,#36b6ff 80%,transparent);opacity:.6}
 .hsel{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.35);border:1px solid #22323e;padding:6px}
@@ -282,12 +284,20 @@ kbd{font-family:Orbitron;font-size:10px;padding:2px 6px;border:1px solid #3d6178
 .hab u{position:absolute;right:3px;bottom:1px;text-decoration:none;font-size:7px;color:#567}
 .hab.rdy{color:#dfe;border-color:var(--ac,#ffd65a);box-shadow:inset 0 0 10px rgba(255,214,90,.18)}
 .hab.aim{background:var(--ac,#ffd65a);color:#000}.hab.aim b{color:#000}
-#game.hashero #radio{bottom:214px!important}
+#game.hashero~#radio{bottom:214px!important}
 .vhero img{float:left;height:96px;margin:0 12px 6px 0}.vhero p{margin:4px 0}
-@media (max-height:520px),(max-width:900px){#game.hashero #radio{bottom:158px!important}#heroBar{--hudh:86px;padding:4px;gap:5px}#hbP{width:46px;height:46px}.hab{width:62px;height:30px;padding:0 4px}.hab span{display:none}.hab b{font-size:15px}#hbN{font-size:8px}}
+@media (max-height:520px),(max-width:900px){#game.hashero~#radio{bottom:158px!important}#heroBar{--hudh:86px;padding:4px;gap:5px}#hbP{width:46px;height:46px}.hab{width:62px;height:30px;padding:0 4px}.hab span{display:none}.hab b{font-size:15px}#hbN{font-size:8px}}
+#cr{white-space:nowrap;font-size:14px;letter-spacing:0;min-width:0;overflow:hidden}.icons{flex:none}.hab{width:104px}.hab span{font-size:8.5px}
+@media (max-height:520px),(max-width:900px){
+ :root{--side:188px}#cr{font-size:13px;letter-spacing:0}.icons{gap:2px}.icons b{width:25px;height:32px}.btn{height:58px}.btn .lbl{font-size:10.5px}
+ #hud{height:66px;flex-basis:66px;grid-template-columns:186px 1fr;gap:6px;padding:5px 6px}.hsel{padding:4px;gap:7px}#hPort{width:56px;height:46px;flex-basis:56px}.hname{font-size:12px}.hsub{font-size:12px;margin:0 0 4px}.hhpt{display:none}
+ .hcmd{min-width:0}.hcmd #ctx{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:100%;gap:4px}.hcmd #ctx b{height:auto;min-height:44px;font:700 13px Rajdhani,sans-serif;letter-spacing:.02em;text-align:center}#bAb{grid-column:auto;white-space:normal;font-size:10.5px!important;line-height:1.05;letter-spacing:-.01em!important}#bAb u{display:none}
+ #heroBar{--hudh:66px;left:max(8px,env(safe-area-inset-left))}.hab{width:48px;height:44px;justify-content:center}.hab u{display:none}#hbN{font-size:10px}#hbP{width:58px;height:58px}#radio{bottom:76px!important}#game.hashero~#radio{bottom:156px!important}
+}
 </style>
 </head>
 <body>
+<div id="lade3" class="hidden"><b></b><span>Gefechtsfeld wird vorbereitet</span><div><i></i></div></div>
 <div id="game">
  <div id="main"><canvas id="cv"></canvas>
   <div id="heroBar" class="hide"><div id="hbP" title="Held auswählen (G) · doppelt = Kamera hin"><i id="hbH"></i></div><div class="hbi"><b id="hbN">HELD</b><span id="hbT"></span><div class="hba"><div id="hbA0" class="hab"><b></b><span></span><i></i><u>R</u></div><div id="hbA1" class="hab"><b></b><span></span><i></i><u>F</u></div></div></div></div>
@@ -356,7 +366,7 @@ kbd{font-family:Orbitron;font-size:10px;padding:2px 6px;border:1px solid #3d6178
 <div id="objs" class="hidden"></div>
 <div id="end" class="screen hidden"><div class="box"><div class="logo" id="endT">SIEG</div><div class="sub" id="endS"></div><p class="story" id="endX"></p><button class="big" id="endNext">▶ WEITER</button> <button class="big alt" id="endRetry">↻ NOCHMAL</button> <button class="big alt" id="endMenu">☰ MENÜ</button></div></div>
 <div id="rot">BITTE GERÄT<br>QUER DREHEN ⟳</div>
-<script type="module" src="src/game.js?v=23"></script>
+<script type="module" src="src/game.js?v=26"></script>
 <script>if ('serviceWorker' in navigator && (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]sw/.test(location.search))) navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>
 </html>
