@@ -1,6 +1,6 @@
 // IRON ECHO – Krieg der Maschinen · Prototyp (Isometrie, HD-Sprites)
 import { bakeAll, SPR, TW, TH, BS, DIRS } from './models.js?v=6';
-import { Ebene3D } from './overlay3d.js?v=1';
+import { Ebene3D } from './overlay3d.js?v=2';
 'use strict';
 const $ = s => document.querySelector(s);
 const MW = 56, MH = 56, HCAP = 500, MAXORE = 500, HU = 39.2;
@@ -624,7 +624,8 @@ function updParts() {
   for (const p of pings) p.life--; pings = pings.filter(p => p.life > 0);
   if (shake > 0) shake *= .88; if (shake < .3) shake = 0;
 }
-function msg(t, c = '#cfe') { msgs.push({ t, c, life: 480 }); if (msgs.length > 5) msgs.shift(); }
+const KLEIN = matchMedia('(max-height:520px),(max-width:900px)');
+function msg(t, c = '#cfe') { msgs.push({ t, c, life: KLEIN.matches ? 300 : 480 }); if (msgs.length > 5) msgs.shift(); }
 function ping(x, y) { pings.push({ x, y, life: 120 }); }
 
 // ================= EINHEITEN =================
@@ -797,7 +798,7 @@ const swOf = team => ents.find(e => e.team === team && !e.dead && e.kind === 'b'
 const swMax = b => Math.round(SWD[b.d.sw].charge * (b.team === 1 ? [1.5, 1.15, .9][diff] : 1));
 const fmtT = f => { const s = Math.max(0, Math.ceil(f / 60)); return String(s / 60 | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 function updSWB(b) {
-  if (b.swP === undefined) { b.swP = 0; const S = SWD[b.d.sw]; if (b.team === 1) { msg(facOf(1).leader + ' ▸ ' + S.n + ' wird aufgeladen! Zerstöre die ' + b.d.n + '!', '#ff6b75'); snd('alarm'); ping(b.x, b.y); } }
+  if (b.swP === undefined) { b.swP = 0; const S = SWD[b.d.sw]; if (b.team === 1) { msg(facOf(1).leader + ' ▸ ' + S.n + ' wird aufgeladen! Zerstöre ' + ({ axiom: 'die ', schrott: 'das ' }[b.d.fac] || 'den ') + b.d.n + '!', '#ff6b75'); snd('alarm'); ping(b.x, b.y); } }
   const mx = swMax(b); if (b.swP >= mx || b.stun > frame) return;
   b.swP += (b.team === 0 && powerLow ? .3 : 1) * (b.team === 0 && hasU('sw') ? 1.25 : 1);
   if (b.swP >= mx) { b.swP = mx; const S = SWD[b.d.sw];
@@ -1716,7 +1717,8 @@ function hud() {
     if (powerLow && (frame >> 5) & 1) { ctx.fillStyle = '#ffd34a'; ctx.font = 'bold 11px Orbitron,sans-serif'; ctx.fillText('⚡ NIEDRIGE ENERGIE – Bau langsamer, Türme offline', W / 2, (eb ? 74 : 50) + (slow.on ? 20 : 0)); }
   }
   ctx.textAlign = 'left'; ctx.font = '600 14px Rajdhani,sans-serif'; let y = running && swOf(1) ? 76 : 52;
-  for (const m of msgs) { ctx.globalAlpha = Math.min(1, m.life / 60); const w = ctx.measureText(m.t).width; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(8, y - 14, w + 12, 19); ctx.fillStyle = m.c; ctx.fillText(m.t, 14, y); y += 22; }
+  // Handy: nur die zwei neuesten Meldungen, damit das Spielfeld frei bleibt
+  for (const m of KLEIN.matches ? msgs.slice(-2) : msgs) { ctx.globalAlpha = Math.min(1, m.life / 60); const w = ctx.measureText(m.t).width; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(8, y - 14, w + 12, 19); ctx.fillStyle = m.c; ctx.fillText(m.t, 14, y); y += 22; }
   ctx.globalAlpha = 1;
   ctx.textAlign = 'center'; ctx.font = 'bold 12px Orbitron,sans-serif';
   const hy = running && HERO.type[0] ? H - 104 : H - 20;
@@ -1779,12 +1781,12 @@ function drawPortrait(e) {
 function stat(k, v) { return `<div class="hstat">${k}<b>${v}</b></div>`; }
 function updHud() {
   const arr = [...sel].filter(e => !e.dead);
-  const key = arr.map(e => e.id + ':' + (e.hcd ? (e.hcd[0] / 60 | 0) + '.' + (e.hcd[1] / 60 | 0) : '') + (e.acd ? (e.acd / 60 | 0) + 'a' : '') + Math.ceil(e.hp) + ':' + (e.target ? 1 : 0) + ':' + (e.path ? 1 : 0) + ':' + (e.hs || '') + ':' + (e.vet || 0) + ':' + (e.load | 0)).join(',') + '|' + (arr.length ? '' : Math.floor(credits / 100) + ':' + stats.kills);
+  const key = arr.map(e => e.id + ':' + (e.hcd ? (e.hcd[0] / 60 | 0) + '.' + (e.hcd[1] / 60 | 0) : '') + (e.acd ? (e.acd / 60 | 0) + 'a' : '') + Math.ceil(e.hp) + ':' + (e.target ? 1 : 0) + ':' + (e.path ? 1 : 0) + ':' + (e.hs || '') + ':' + (e.vet || 0) + ':' + (e.load | 0)).join(',') + '|' + (arr.length ? '' : Math.floor(credits / 100) + ':' + stats.kills + ':' + ents.length + ':' + pwU + '/' + pwP + ':' + AI.wave);
   if (key === hudKey) return; hudKey = key;
   const e = arr[0], pk = arr.length ? (arr.length > 1 ? 'g' : '') + e.type + (e.hacked ? 'H' : '') : 'none';
   if (pk !== portKey) { portKey = pk; drawPortrait(e); }
   if (!arr.length) {
-    $('#hName').textContent = 'KOMMANDO-ÜBERSICHT'; $('#hSub').textContent = 'Einheit oder Gebäude anklicken';
+    $('#hName').textContent = 'ÜBERSICHT'; $('#hSub').textContent = 'Einheit oder Gebäude anklicken';
     $('#hHp').style.width = '0'; $('#hHpT').textContent = '';
     const mine = ents.filter(x => x.team === 0 && !x.dead);
     $('#hStats').innerHTML = stat('Einheiten', mine.filter(x => x.kind === 'u').length) + stat('Gebäude', mine.filter(x => x.kind === 'b').length) + stat('Zerstört', stats.kills) + stat('Übernommen', stats.hacked) + stat('Verluste', stats.lost) + stat('Silizit', stats.harv.toLocaleString('de-DE')) + stat('Energie', pwU + ' / ' + pwP) + stat('Welle', AI.wave);
@@ -2055,7 +2057,7 @@ function initWorld(M) {
   [[31, 23], [23, 32], [27, 27], [20, 36], [35, 18], [26, 33]].slice(0, en.mid).forEach(([x, y]) => { const p = nearestFree(x, y, 3); if (p) mkUnit(F1.role.inf, 1, p.x, p.y); });
   strikes = []; swAim = false; flashW = 0; swAI.wait = 0; crates = []; tutMark = null; TUTU = []; wrecks = [];
   Object.assign(HERO, { u: [null, null], resp: [0, 0], vet: [0, 0], kills: [0, 0], type: [null, null] }); hAim = null; hfx = []; zones = []; uAim = null;
-  if (!(M && M.noHero) && F0.hero) { const h = spawnHero(0, F0.hero, PB.x + 3, PB.y + 2); if (h) timers.push({ f: 240, fn: () => msg(F0.short + ' ▸ ' + h.d.n + ' führt den Einsatz persönlich. G = auswählen, R / F = Fähigkeiten (Leiste links).', '#ffd65a') }); }
+  if (!(M && M.noHero) && F0.hero) { const h = spawnHero(0, F0.hero, PB.x + 3, PB.y + 2); if (h) timers.push({ f: 240, fn: () => msg(F0.short + ' ▸ ' + h.d.n + ' führt den Einsatz persönlich.' + (KLEIN.matches ? '' : ' G = auswählen, R / F = Fähigkeiten (Leiste links).'), '#ffd65a') }); }
   if ((!M || M.eHero || ['m4', 'sk4', 'vb4', 'ax4', 'b5'].includes(M.id)) && F1.hero) spawnHero(1, F1.hero, EB.x - 3, EB.y + 3);
   placeNeutrals(M); missionSetup(M);
   if (M && M.crates) for (const [x, y, k] of M.crates) addCrate(x, y, k); else if (M && !M.noCrates) for (let i = 0; i < 3; i++) { const p = crateSpot(13); if (p) addCrate(p.x, p.y); }
@@ -2822,7 +2824,7 @@ $('#bIntro').onclick = () => { initAudio(); $('#menu').classList.add('hidden'); 
 (async () => {
   resize();
   if (!/[?&]2d/.test(location.search)) try {
-    const { Welt3D } = await import('../grafik3d/dist/spiel3d.js?v=1'); cv3 = document.createElement('canvas'); cv3.id = 'cv3'; cv.before(cv3); const w = new Welt3D(cv3); await w.lade(p => { $('#loadbar i').style.width = (p * 60) + '%'; }); G3 = w; OV = new Ebene3D(RAW, unIso); cv.classList.add('ueber3d'); resize();
+    const { Welt3D } = await import('../grafik3d/dist/spiel3d.js?v=2'); cv3 = document.createElement('canvas'); cv3.id = 'cv3'; cv.before(cv3); const w = new Welt3D(cv3); await w.lade(p => { $('#loadbar i').style.width = (p * 60) + '%'; }); G3 = w; OV = new Ebene3D(RAW, unIso); cv.classList.add('ueber3d'); resize();
   } catch (e) { console.error('3D nicht verfügbar', e); G3 = null; cv3 && cv3.remove(); cv3 = null; }
   if (!G3) await bakeAll(p => { $('#loadbar i').style.width = (p * 80) + '%'; });
   await loadExtSprites(); await loadExtUnits(); $('#loadbar i').style.width = '100%';
